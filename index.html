@@ -74,6 +74,8 @@
           <span class="stat-label">Categories</span>
         </div>
       </div>
+
+      <div id="category-breakdown" class="category-breakdown"></div>
     </section>
 
     <section id="milestones" class="milestones-section">
@@ -85,18 +87,31 @@
         <button type="button" id="quick-add-btn" class="btn-outline">+ Add Goal</button>
       </div>
 
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input type="search" id="search-input" class="search-input" placeholder="Search your goals...">
+        </div>
+        <select id="sort-select" class="toolbar-select" aria-label="Sort goals">
+          <option value="newest">Sort: Newest</option>
+          <option value="oldest">Sort: Oldest</option>
+          <option value="priority">Sort: Priority</option>
+          <option value="target">Sort: Target Year</option>
+        </select>
+      </div>
+
       <div class="filter-bar">
         <div class="filter-tabs" role="tablist" aria-label="Filter goals by status">
           <button type="button" class="filter-btn active" data-filter="all">All</button>
           <button type="button" class="filter-btn" data-filter="pending">Pending</button>
           <button type="button" class="filter-btn" data-filter="completed">Completed</button>
         </div>
-        <select id="category-filter" class="category-select" aria-label="Filter goals by category">
+        <select id="category-filter" class="toolbar-select" aria-label="Filter goals by category">
           <option value="all">All Categories</option>
-          <option value="career">Learning &amp; Career</option>
-          <option value="fitness">Health &amp; Fitness</option>
-          <option value="travel">Travel &amp; Adventure</option>
-          <option value="experiences">Experiences</option>
+          <option value="career">🎓 Learning &amp; Career</option>
+          <option value="fitness">🏃 Health &amp; Fitness</option>
+          <option value="travel">✈️ Travel &amp; Adventure</option>
+          <option value="experiences">✨ Experiences</option>
         </select>
       </div>
 
@@ -104,50 +119,111 @@
 
       <div id="empty-state" class="empty-state" hidden>
         <div class="empty-icon">✦</div>
-        <h3>No goals found here</h3>
-        <p>Try switching the filter or add a new goal to start building your list.</p>
+        <h3>No goals match right now</h3>
+        <p>Try clearing your search or filter, or log a fresh goal below.</p>
         <button type="button" id="empty-add-btn" class="btn-primary btn-sm">+ Add a Goal</button>
       </div>
     </section>
 
     <section id="add-goal" class="add-goal-section">
-      <div class="form-card">
-        <div class="form-header">
-          <p class="section-eyebrow">New Entry</p>
-          <h2 class="section-title">Log a New Milestone</h2>
-          <p class="form-subtitle">Write down something you genuinely want to accomplish. It saves automatically in your browser.</p>
+      <div class="composer-card">
+        <div class="composer-header">
+          <div>
+            <p class="section-eyebrow" id="composer-eyebrow">New Entry</p>
+            <h2 class="section-title" id="composer-heading">Log a New Milestone</h2>
+            <p class="form-subtitle">Pick a goal type, set priority, and watch your card update live on the right.</p>
+          </div>
+          <button type="button" id="cancel-edit-btn" class="btn-ghost btn-sm" hidden>Cancel Edit</button>
         </div>
 
-        <form id="goal-form" class="goal-form">
-          <div class="form-group">
-            <label for="goal-title">Goal Title</label>
-            <input type="text" id="goal-title" placeholder="e.g. Watch the sunrise from a mountain peak" maxlength="80" required>
-          </div>
-
-          <div class="form-row">
+        <form id="goal-form" class="composer-grid">
+          <div class="composer-inputs">
             <div class="form-group">
-              <label for="goal-category">Category</label>
-              <select id="goal-category" required>
-                <option value="career">Learning &amp; Career</option>
-                <option value="fitness">Health &amp; Fitness</option>
-                <option value="travel">Travel &amp; Adventure</option>
-                <option value="experiences">Experiences</option>
-              </select>
+              <label>Choose Goal Type</label>
+              <div class="cat-picker" id="cat-picker">
+                <button type="button" class="cat-tile active" data-category="career">
+                  <span class="cat-tile-icon">🎓</span>
+                  <span class="cat-tile-name">Learning &amp; Career</span>
+                </button>
+                <button type="button" class="cat-tile" data-category="fitness">
+                  <span class="cat-tile-icon">🏃</span>
+                  <span class="cat-tile-name">Health &amp; Fitness</span>
+                </button>
+                <button type="button" class="cat-tile" data-category="travel">
+                  <span class="cat-tile-icon">✈️</span>
+                  <span class="cat-tile-name">Travel &amp; Adventure</span>
+                </button>
+                <button type="button" class="cat-tile" data-category="experiences">
+                  <span class="cat-tile-icon">✨</span>
+                  <span class="cat-tile-name">Experiences</span>
+                </button>
+              </div>
+              <input type="hidden" id="goal-category" value="career">
             </div>
+
             <div class="form-group">
-              <label for="goal-target">Target Year (Optional)</label>
-              <input type="text" id="goal-target" placeholder="e.g. 2026" maxlength="12">
+              <label for="goal-title">What do you want to achieve?</label>
+              <input type="text" id="goal-title" placeholder="e.g. Solo trip to Ladakh, run a marathon..." maxlength="80" required>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Priority</label>
+                <div class="priority-picker" id="priority-picker">
+                  <button type="button" class="prio-btn" data-priority="high">High</button>
+                  <button type="button" class="prio-btn active" data-priority="medium">Medium</button>
+                  <button type="button" class="prio-btn" data-priority="low">Low</button>
+                </div>
+                <input type="hidden" id="goal-priority" value="medium">
+              </div>
+
+              <div class="form-group">
+                <label for="goal-target">Target</label>
+                <input type="text" id="goal-target" placeholder="e.g. 2026" maxlength="14">
+                <div class="target-chips">
+                  <button type="button" class="target-chip" data-target="2026">2026</button>
+                  <button type="button" class="target-chip" data-target="2027">2027</button>
+                  <button type="button" class="target-chip" data-target="2028">2028</button>
+                  <button type="button" class="target-chip" data-target="Someday">Someday</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="label-row">
+                <label for="goal-desc">Short Note</label>
+                <span id="char-count" class="char-count">0 / 160</span>
+              </div>
+              <textarea id="goal-desc" rows="3" maxlength="160" placeholder="Add a quick detail or why this goal matters to you..."></textarea>
             </div>
           </div>
 
-          <div class="form-group">
-            <label for="goal-desc">Short Note</label>
-            <textarea id="goal-desc" rows="3" placeholder="Why does this goal matter to you?"></textarea>
-          </div>
+          <div class="composer-preview-col">
+            <p class="preview-label">Live Card Preview</p>
+            <div id="live-preview-wrap" class="card-wrapper card-career preview-wrap">
+              <div class="goal-card preview-card">
+                <div class="card-head">
+                  <span id="preview-icon" class="card-icon">🎓</span>
+                  <div class="card-head-text">
+                    <span id="preview-tag" class="category-tag tag-career">Learning &amp; Career</span>
+                    <div class="card-badges">
+                      <span id="preview-priority" class="priority-pill prio-medium">Medium</span>
+                      <span id="preview-target" class="target-badge">2026</span>
+                    </div>
+                  </div>
+                </div>
+                <h3 id="preview-title" class="card-title">Your next big milestone</h3>
+                <p id="preview-desc" class="card-desc">Write a short note to remind yourself why this goal matters.</p>
+                <div class="card-footer">
+                  <span class="preview-status">In Progress</span>
+                  <div class="checkbox-visual"></div>
+                </div>
+                <span id="preview-watermark" class="card-watermark" aria-hidden="true">🎓</span>
+              </div>
+            </div>
 
-          <div class="form-actions">
-            <button type="submit" class="btn-primary">+ Add to Bucket List</button>
-            <span id="form-feedback" class="form-feedback" aria-live="polite"></span>
+            <button type="submit" id="submit-goal-btn" class="btn-primary submit-wide">+ Add to Bucket List</button>
+            <p class="save-hint">Saved automatically in your browser</p>
           </div>
         </form>
       </div>
@@ -158,9 +234,17 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <p>Life Ledger • Built with HTML, CSS &amp; JavaScript</p>
-      <button type="button" id="reset-btn" class="reset-link">Reset sample goals</button>
+      <div class="footer-links">
+        <button type="button" id="clear-completed-btn" class="footer-btn">Clear completed</button>
+        <button type="button" id="reset-btn" class="footer-btn reset-link">Reset sample goals</button>
+      </div>
     </div>
   </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-msg"></span>
+    <button type="button" id="toast-undo" class="toast-undo" hidden>Undo</button>
+  </div>
 
   <script src="script.js"></script>
 </body>

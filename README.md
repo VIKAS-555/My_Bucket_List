@@ -6,11 +6,12 @@ Live site: https://vikas-555.github.io/My_Bucket_List/
 
 ## Features
 
-- Add new goals with a title, category, optional target year, and a short note
+- Distinct card colors, icons, and watermarks for each category (Learning & Career, Health & Fitness, Travel & Adventure, Experiences)
+- Visual goal composer with category picker tiles, priority levels (High / Medium / Low), target year chips, and a live card preview
 - Click anywhere on a goal card to mark it completed or in progress
-- Progress bar and counters update automatically (total, completed, pending, categories)
-- Filter goals by status (All, Pending, Completed) and by category
-- Delete goals you don't need anymore
+- Progress bar, counters, and clickable category breakdown bars update automatically
+- Search by keyword, sort (Newest, Oldest, Priority, Target Year), and filter by status or category
+- Edit existing goals, delete with an undo toast, and clear completed goals
 - Everything saves automatically in the browser using `localStorage`
 - Reset option in the footer to bring back the 2 starter goals
 - Responsive layout for desktop and mobile
