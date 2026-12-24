@@ -70,6 +70,22 @@
 <section id="milestones" class="milestones-section">
   <div class="section-header">
     <h2>Life Milestones</h2>
+    <button type="button" id="quick-add-btn" class="add-goal-btn">+ Add Goal</button>
+  </div>
+
+  <div class="filter-bar">
+    <div class="filter-group">
+      <button type="button" class="filter-btn active" data-filter="all">All</button>
+      <button type="button" class="filter-btn" data-filter="pending">Pending</button>
+      <button type="button" class="filter-btn" data-filter="completed">Completed</button>
+    </div>
+    <select id="category-filter" class="category-select">
+      <option value="all">All Categories</option>
+      <option value="career">Learning &amp; Career</option>
+      <option value="fitness">Health &amp; Fitness</option>
+      <option value="travel">Travel</option>
+      <option value="experiences">Experiences</option>
+    </select>
   </div>
 
   <div class="milestones-grid">
@@ -84,6 +100,7 @@
           <div class="checkbox-visual"></div>
         </div>
       </label>
+      <button type="button" class="delete-btn" aria-label="Delete goal" title="Delete goal">×</button>
     </div>
 
     <div class="card-wrapper">
@@ -97,8 +114,11 @@
           <div class="checkbox-visual"></div>
         </div>
       </label>
+      <button type="button" class="delete-btn" aria-label="Delete goal" title="Delete goal">×</button>
     </div>
   </div>
+
+  <p id="empty-state" class="empty-state" hidden>No goals match this filter yet. Click "+ Add Goal" to log one.</p>
 </section>
 
 </body>
