@@ -78,36 +78,42 @@
 
     <section id="milestones" class="milestones-section">
       <div class="section-bar">
-        <h2 class="section-title">Life Milestones</h2>
+        <div class="section-bar-left">
+          <h2 class="section-title">Life Milestones</h2>
+          <span id="goals-count" class="goals-count">2 goals</span>
+        </div>
         <button type="button" id="quick-add-btn" class="btn-outline">+ Add Goal</button>
       </div>
 
-      <div class="toolbar">
-        <div class="search-wrap">
-          <span class="search-icon" aria-hidden="true">⌕</span>
-          <input type="search" id="search-input" class="search-input" placeholder="Search goals or steps...">
-        </div>
-        <select id="sort-select" class="toolbar-select" aria-label="Sort goals">
-          <option value="newest">Sort: Newest</option>
-          <option value="oldest">Sort: Oldest</option>
-          <option value="priority">Sort: Priority</option>
-          <option value="target">Sort: Target Year</option>
-        </select>
-      </div>
-
-      <div class="filter-bar">
+      <div class="controls-bar">
         <div class="filter-tabs" role="tablist" aria-label="Filter goals by status">
           <button type="button" class="filter-btn active" data-filter="all">All</button>
           <button type="button" class="filter-btn" data-filter="pending">Pending</button>
           <button type="button" class="filter-btn" data-filter="completed">Completed</button>
         </div>
-        <select id="category-filter" class="toolbar-select" aria-label="Filter goals by category">
-          <option value="all">All Categories</option>
-          <option value="career">🎓 Learning &amp; Career</option>
-          <option value="fitness">🏃 Health &amp; Fitness</option>
-          <option value="travel">✈️ Travel &amp; Adventure</option>
-          <option value="experiences">✨ Experiences</option>
-        </select>
+
+        <div class="controls-divider" aria-hidden="true"></div>
+
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input type="search" id="search-input" class="search-input" placeholder="Search goals or steps...">
+        </div>
+
+        <div class="controls-selects">
+          <select id="category-filter" class="toolbar-select" aria-label="Filter goals by category">
+            <option value="all">All Categories</option>
+            <option value="career">🎓 Career</option>
+            <option value="fitness">🏃 Fitness</option>
+            <option value="travel">✈️ Travel</option>
+            <option value="experiences">✨ Experiences</option>
+          </select>
+          <select id="sort-select" class="toolbar-select" aria-label="Sort goals">
+            <option value="newest">Sort: Newest</option>
+            <option value="oldest">Sort: Oldest</option>
+            <option value="priority">Sort: Priority</option>
+            <option value="target">Sort: Year</option>
+          </select>
+        </div>
       </div>
 
       <div id="milestones-grid" class="milestones-grid"></div>

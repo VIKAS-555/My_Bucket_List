@@ -55,6 +55,7 @@ let lastDeleted = null;
 let toastTimer = null;
 
 const grid = document.getElementById("milestones-grid");
+const goalsCountEl = document.getElementById("goals-count");
 const emptyState = document.getElementById("empty-state");
 const progressBadge = document.getElementById("progress-badge");
 const progressFill = document.getElementById("progress-fill");
@@ -639,6 +640,14 @@ function renderGoals() {
   });
 
   const sorted = getSortedGoals(filtered);
+
+  if (goalsCountEl) {
+    if (sorted.length === goals.length) {
+      goalsCountEl.textContent = goals.length + (goals.length === 1 ? " goal" : " goals");
+    } else {
+      goalsCountEl.textContent = sorted.length + " of " + goals.length + " shown";
+    }
+  }
 
   if (sorted.length === 0) {
     emptyState.hidden = false;
