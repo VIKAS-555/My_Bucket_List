@@ -1,4 +1,4 @@
-# Bucket List
+# Life Ledger — Bucket List
 
 A simple bucket list web app built with plain HTML, CSS, and JavaScript. Break big goals into small sub-goals, follow your progress as a visual journey flowchart, and save everything in the browser without any login or backend.
 
