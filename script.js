@@ -1,10 +1,10 @@
-const STORAGE_KEY = "lifeLedgerGoals";
+const STORAGE_KEY = "bucketListGoalsV2";
 
 const categoryMeta = {
   career: { label: "Learning & Career", icon: "🎓" },
   fitness: { label: "Health & Fitness", icon: "🏃" },
   travel: { label: "Travel & Adventure", icon: "✈️" },
-  experiences: { label: "Experiences", icon: "✨" }
+  experiences: { label: "Experiences", icon: "🎯" }
 };
 
 const priorityRank = { high: 1, medium: 2, low: 3 };
@@ -18,7 +18,12 @@ const defaultGoals = [
     category: "career",
     priority: "high",
     target: "2026",
-    completed: true
+    completed: true,
+    steps: [
+      { id: 1, text: "Sketch the page layout", done: true },
+      { id: 2, text: "Build HTML & CSS sections", done: true },
+      { id: 3, text: "Add JS features & deploy", done: true }
+    ]
   },
   {
     id: 2,
@@ -27,11 +32,20 @@ const defaultGoals = [
     category: "fitness",
     priority: "medium",
     target: "2026",
-    completed: false
+    completed: false,
+    steps: [
+      { id: 1, text: "Get comfortable running shoes", done: true },
+      { id: 2, text: "Run 2 km without stopping", done: false },
+      { id: 3, text: "Finish a 4 km practice jog", done: false },
+      { id: 4, text: "Cross the 5K finish line", done: false }
+    ]
   }
 ];
 
 let goals = loadGoals();
+let expandedIds = new Set([2]);
+let celebratingId = null;
+let draftSteps = [];
 let activeStatus = "all";
 let activeCategory = "all";
 let searchQuery = "";
@@ -47,7 +61,7 @@ const progressFill = document.getElementById("progress-fill");
 const statTotal = document.getElementById("stat-total");
 const statCompleted = document.getElementById("stat-completed");
 const statPending = document.getElementById("stat-pending");
-const statCategories = document.getElementById("stat-categories");
+const statSteps = document.getElementById("stat-steps");
 const breakdownEl = document.getElementById("category-breakdown");
 
 const searchInput = document.getElementById("search-input");
@@ -56,7 +70,6 @@ const filterButtons = document.querySelectorAll(".filter-btn");
 const categoryFilter = document.getElementById("category-filter");
 
 const addSection = document.getElementById("add-goal");
-const composerEyebrow = document.getElementById("composer-eyebrow");
 const composerHeading = document.getElementById("composer-heading");
 const cancelEditBtn = document.getElementById("cancel-edit-btn");
 const submitGoalBtn = document.getElementById("submit-goal-btn");
@@ -68,10 +81,13 @@ const priorityInput = document.getElementById("goal-priority");
 const targetInput = document.getElementById("goal-target");
 const descInput = document.getElementById("goal-desc");
 const charCount = document.getElementById("char-count");
+const draftStepInput = document.getElementById("draft-step-input");
+const addDraftStepBtn = document.getElementById("add-draft-step-btn");
+const draftStepsList = document.getElementById("draft-steps-list");
 
 const catTiles = document.querySelectorAll(".cat-tile");
 const prioButtons = document.querySelectorAll(".prio-btn");
-const targetChips = document.querySelectorAll(".target-chip");
+const targetChips = document.querySelectorAll(".chip");
 
 const previewWrap = document.getElementById("live-preview-wrap");
 const previewIcon = document.getElementById("preview-icon");
@@ -80,7 +96,7 @@ const previewPriority = document.getElementById("preview-priority");
 const previewTarget = document.getElementById("preview-target");
 const previewTitle = document.getElementById("preview-title");
 const previewDesc = document.getElementById("preview-desc");
-const previewWatermark = document.getElementById("preview-watermark");
+const previewTrail = document.getElementById("preview-trail");
 
 const clearCompletedBtn = document.getElementById("clear-completed-btn");
 const resetBtn = document.getElementById("reset-btn");
@@ -89,16 +105,19 @@ const toast = document.getElementById("toast");
 const toastMsg = document.getElementById("toast-msg");
 const toastUndo = document.getElementById("toast-undo");
 
+function cloneDefaults() {
+  return defaultGoals.map((g) => ({
+    ...g,
+    steps: g.steps.map((s) => ({ ...s }))
+  }));
+}
+
 function loadGoals() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) {
-      return defaultGoals.map((g) => ({ ...g }));
-    }
+    if (!saved) return cloneDefaults();
     const parsed = JSON.parse(saved);
-    if (!Array.isArray(parsed)) {
-      return defaultGoals.map((g) => ({ ...g }));
-    }
+    if (!Array.isArray(parsed)) return cloneDefaults();
     return parsed.map((g) => ({
       id: g.id,
       title: g.title || "Untitled goal",
@@ -106,10 +125,17 @@ function loadGoals() {
       category: categoryMeta[g.category] ? g.category : "experiences",
       priority: priorityRank[g.priority] ? g.priority : "medium",
       target: g.target || "",
-      completed: Boolean(g.completed)
+      completed: Boolean(g.completed),
+      steps: Array.isArray(g.steps)
+        ? g.steps.map((s, idx) => ({
+            id: s.id || idx + 1,
+            text: String(s.text || ""),
+            done: Boolean(s.done)
+          }))
+        : []
     }));
   } catch (err) {
-    return defaultGoals.map((g) => ({ ...g }));
+    return cloneDefaults();
   }
 }
 
@@ -117,11 +143,11 @@ function saveGoals() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(goals));
 }
 
-function getNextId() {
+function getNextId(items) {
   let maxId = 0;
-  for (let i = 0; i < goals.length; i++) {
-    if (goals[i].id > maxId) maxId = goals[i].id;
-  }
+  items.forEach((item) => {
+    if (item.id > maxId) maxId = item.id;
+  });
   return maxId + 1;
 }
 
@@ -134,7 +160,7 @@ function showToast(message, canUndo) {
   toastTimer = setTimeout(() => {
     toast.hidden = true;
     if (!canUndo) lastDeleted = null;
-  }, canUndo ? 5000 : 2500);
+  }, canUndo ? 5000 : 2600);
 }
 
 toastUndo.addEventListener("click", function () {
@@ -148,174 +174,280 @@ toastUndo.addEventListener("click", function () {
   showToast("Goal restored", false);
 });
 
-function setCategoryPicker(category) {
-  categoryInput.value = category;
-  catTiles.forEach((tile) => {
-    tile.classList.toggle("active", tile.dataset.category === category);
-  });
-  updatePreview();
-}
+function buildMiniTrail(steps) {
+  const container = document.createElement("div");
+  container.className = "mini-trail";
 
-function setPriorityPicker(priority) {
-  priorityInput.value = priority;
-  prioButtons.forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.priority === priority);
-  });
-  updatePreview();
-}
-
-function updatePreview() {
-  const category = categoryInput.value || "career";
-  const priority = priorityInput.value || "medium";
-  const meta = categoryMeta[category] || categoryMeta.experiences;
-
-  previewWrap.className = "card-wrapper preview-wrap card-" + category;
-  previewIcon.textContent = meta.icon;
-  previewWatermark.textContent = meta.icon;
-
-  previewTag.className = "category-tag tag-" + category;
-  previewTag.textContent = meta.label;
-
-  previewPriority.className = "priority-pill prio-" + priority;
-  previewPriority.textContent = priorityLabels[priority];
-
-  const targetVal = targetInput.value.trim();
-  if (targetVal) {
-    previewTarget.textContent = targetVal;
-    previewTarget.hidden = false;
-  } else {
-    previewTarget.hidden = true;
+  if (!steps || steps.length === 0) {
+    const empty = document.createElement("span");
+    empty.className = "trail-text";
+    empty.style.marginLeft = "0";
+    empty.textContent = "No steps yet — click Journey to add sub-goals";
+    container.appendChild(empty);
+    return container;
   }
 
-  previewTitle.textContent = titleInput.value.trim() || "Your next big milestone";
-  previewDesc.textContent = descInput.value.trim() || "Write a short note to remind yourself why this goal matters.";
-  charCount.textContent = descInput.value.length + " / 160";
+  const dotsWrap = document.createElement("div");
+  dotsWrap.className = "trail-dots";
+
+  let doneCount = 0;
+  steps.forEach((step, idx) => {
+    if (step.done) doneCount++;
+    const dot = document.createElement("span");
+    dot.className = "trail-dot" + (step.done ? " done" : "");
+    dotsWrap.appendChild(dot);
+
+    if (idx < steps.length - 1) {
+      const line = document.createElement("span");
+      line.className = "trail-line" + (step.done && steps[idx + 1].done ? " done" : "");
+      dotsWrap.appendChild(line);
+    }
+  });
+
+  const label = document.createElement("span");
+  label.className = "trail-text";
+  label.textContent = doneCount + "/" + steps.length + " steps";
+
+  container.appendChild(dotsWrap);
+  container.appendChild(label);
+  return container;
 }
 
-function resetComposer() {
-  editingId = null;
-  form.reset();
-  setCategoryPicker("career");
-  setPriorityPicker("medium");
-  composerEyebrow.textContent = "New Entry";
-  composerHeading.textContent = "Log a New Milestone";
-  submitGoalBtn.textContent = "+ Add to Bucket List";
-  cancelEditBtn.hidden = true;
-  updatePreview();
+function addConfetti(panel) {
+  const layer = document.createElement("div");
+  layer.className = "confetti-layer";
+  const colors = ["#16a34a", "#f59e0b", "#0284c7", "#9333ea", "#ec4899", "#22c55e"];
+
+  for (let i = 0; i < 18; i++) {
+    const dot = document.createElement("span");
+    dot.className = "confetti-dot";
+    const angle = (Math.PI * 2 * i) / 18;
+    const distance = 60 + Math.random() * 110;
+    const tx = Math.cos(angle) * distance;
+    const ty = Math.sin(angle) * distance - 30;
+    dot.style.backgroundColor = colors[i % colors.length];
+    dot.style.setProperty("--tx", tx.toFixed(0) + "px");
+    dot.style.setProperty("--ty", ty.toFixed(0) + "px");
+    layer.appendChild(dot);
+  }
+
+  panel.appendChild(layer);
+  setTimeout(() => {
+    layer.remove();
+  }, 1000);
 }
 
-function startEditGoal(goal) {
-  editingId = goal.id;
-  titleInput.value = goal.title;
-  descInput.value = goal.desc;
-  targetInput.value = goal.target;
-  setCategoryPicker(goal.category);
-  setPriorityPicker(goal.priority);
-  composerEyebrow.textContent = "Editing Entry";
-  composerHeading.textContent = "Update Milestone";
-  submitGoalBtn.textContent = "Save Changes";
-  cancelEditBtn.hidden = false;
-  updatePreview();
-  goToAddGoal();
+function buildJourneyPanel(goal) {
+  const panel = document.createElement("div");
+  panel.className = "journey-panel";
+
+  const doneCount = goal.steps.filter((s) => s.done).length;
+
+  const header = document.createElement("div");
+  header.className = "journey-header";
+
+  const title = document.createElement("span");
+  title.className = "journey-title";
+  title.textContent = goal.completed ? "Completed journey" : "Your path to this goal";
+
+  const caption = document.createElement("span");
+  caption.className = "journey-caption";
+  caption.textContent =
+    goal.steps.length === 0
+      ? "Add small steps to map your route"
+      : doneCount + " of " + goal.steps.length + " steps checked off";
+
+  header.appendChild(title);
+  header.appendChild(caption);
+  panel.appendChild(header);
+
+  if (goal.completed) {
+    const banner = document.createElement("div");
+    banner.className = "celebration-banner";
+
+    const emoji = document.createElement("span");
+    emoji.className = "celebration-emoji";
+    emoji.textContent = "🏆";
+
+    const textWrap = document.createElement("div");
+    const heading = document.createElement("strong");
+    heading.textContent = "Goal accomplished!";
+    const sub = document.createElement("span");
+    sub.textContent =
+      goal.steps.length > 0
+        ? "Look at every small step that got you here."
+        : "Nice work — you checked this one off your list!";
+    textWrap.appendChild(heading);
+    textWrap.appendChild(sub);
+
+    banner.appendChild(emoji);
+    banner.appendChild(textWrap);
+    panel.appendChild(banner);
+  }
+
+  const flowchart = document.createElement("div");
+  flowchart.className = "flowchart";
+
+  const startNode = document.createElement("div");
+  startNode.className = "flow-node flow-start";
+  startNode.textContent = "🚩 Start";
+  flowchart.appendChild(startNode);
+
+  if (goal.steps.length === 0) {
+    const seg = document.createElement("div");
+    seg.className = "flow-seg";
+    const arrow = document.createElement("span");
+    arrow.className = "flow-arrow";
+    arrow.textContent = "→";
+    const empty = document.createElement("span");
+    empty.className = "flow-empty";
+    empty.textContent = "Add your first step below";
+    seg.appendChild(arrow);
+    seg.appendChild(empty);
+    flowchart.appendChild(seg);
+  } else {
+    goal.steps.forEach((step, idx) => {
+      const seg = document.createElement("div");
+      seg.className = "flow-seg";
+
+      const arrow = document.createElement("span");
+      arrow.className = "flow-arrow" + (step.done ? " is-lit" : "");
+      arrow.textContent = "→";
+      seg.appendChild(arrow);
+
+      const node = document.createElement("div");
+      node.className = "flow-node flow-step" + (step.done ? " is-step-done" : "");
+
+      const badge = document.createElement("span");
+      badge.className = "step-badge";
+      badge.textContent = step.done ? "✓" : String(idx + 1);
+
+      const stepLabel = document.createElement("span");
+      stepLabel.className = "step-label";
+      stepLabel.textContent = step.text;
+
+      function toggleStep() {
+        step.done = !step.done;
+        const allDone = goal.steps.length > 0 && goal.steps.every((s) => s.done);
+        if (allDone && !goal.completed) {
+          goal.completed = true;
+          celebratingId = goal.id;
+          showToast("All steps done — goal completed! 🏆", false);
+        } else if (!allDone && goal.completed) {
+          goal.completed = false;
+        }
+        saveGoals();
+        renderGoals();
+        updateStats();
+      }
+
+      badge.addEventListener("click", toggleStep);
+      stepLabel.addEventListener("click", toggleStep);
+
+      const delStep = document.createElement("button");
+      delStep.type = "button";
+      delStep.className = "step-del";
+      delStep.title = "Remove step";
+      delStep.setAttribute("aria-label", "Remove step");
+      delStep.textContent = "×";
+      delStep.addEventListener("click", function () {
+        goal.steps = goal.steps.filter((item) => item.id !== step.id);
+        saveGoals();
+        renderGoals();
+        updateStats();
+      });
+
+      node.appendChild(badge);
+      node.appendChild(stepLabel);
+      node.appendChild(delStep);
+      seg.appendChild(node);
+      flowchart.appendChild(seg);
+    });
+  }
+
+  const endSeg = document.createElement("div");
+  endSeg.className = "flow-seg";
+
+  const endArrow = document.createElement("span");
+  endArrow.className = "flow-arrow" + (goal.completed ? " is-lit" : "");
+  endArrow.textContent = "→";
+
+  const finishNode = document.createElement("div");
+  finishNode.className = "flow-node flow-finish" + (goal.completed ? " is-finished" : "");
+  finishNode.textContent = goal.completed ? "🏆 Done!" : "🏁 " + goal.title;
+
+  endSeg.appendChild(endArrow);
+  endSeg.appendChild(finishNode);
+  flowchart.appendChild(endSeg);
+
+  panel.appendChild(flowchart);
+
+  const addRow = document.createElement("div");
+  addRow.className = "add-step-row";
+
+  const stepInput = document.createElement("input");
+  stepInput.type = "text";
+  stepInput.className = "add-step-input";
+  stepInput.placeholder = "Add a small step leading to this goal...";
+  stepInput.maxLength = 70;
+
+  const addBtn = document.createElement("button");
+  addBtn.type = "button";
+  addBtn.className = "btn-outline btn-sm";
+  addBtn.textContent = "+ Add step";
+
+  function handleAddStep() {
+    const text = stepInput.value.trim();
+    if (!text) {
+      stepInput.focus();
+      return;
+    }
+    goal.steps.push({ id: getNextId(goal.steps), text: text, done: goal.completed });
+    saveGoals();
+    renderGoals();
+    updateStats();
+  }
+
+  addBtn.addEventListener("click", handleAddStep);
+  stepInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      handleAddStep();
+    }
+  });
+
+  addRow.appendChild(stepInput);
+  addRow.appendChild(addBtn);
+  panel.appendChild(addRow);
+
+  if (celebratingId === goal.id) {
+    addConfetti(panel);
+    celebratingId = null;
+  }
+
+  return panel;
 }
 
 function createGoalCard(goal) {
   const meta = categoryMeta[goal.category] || categoryMeta.experiences;
+  const isExpanded = expandedIds.has(goal.id);
 
   const wrapper = document.createElement("div");
-  wrapper.className = "card-wrapper card-" + goal.category;
+  wrapper.className =
+    "goal-wrap cat-" +
+    goal.category +
+    (goal.completed ? " is-done" : "") +
+    (isExpanded ? " is-expanded" : "");
 
-  const checkbox = document.createElement("input");
-  checkbox.type = "checkbox";
-  checkbox.id = "goal-" + goal.id;
-  checkbox.className = "goal-check";
-  checkbox.checked = goal.completed;
-
-  checkbox.addEventListener("change", function () {
-    goal.completed = checkbox.checked;
-    saveGoals();
-    updateStats();
-    showToast(goal.completed ? "Marked as completed!" : "Moved back to in progress", false);
-    if (activeStatus !== "all") {
-      renderGoals();
-    }
-  });
-
-  const label = document.createElement("label");
-  label.className = "goal-card";
-  label.htmlFor = checkbox.id;
-
-  const head = document.createElement("div");
-  head.className = "card-head";
-
-  const icon = document.createElement("span");
-  icon.className = "card-icon";
-  icon.textContent = meta.icon;
-
-  const headText = document.createElement("div");
-  headText.className = "card-head-text";
-
-  const tag = document.createElement("span");
-  tag.className = "category-tag tag-" + goal.category;
-  tag.textContent = meta.label;
-
-  const badges = document.createElement("div");
-  badges.className = "card-badges";
-
-  const prioPill = document.createElement("span");
-  prioPill.className = "priority-pill prio-" + goal.priority;
-  prioPill.textContent = priorityLabels[goal.priority];
-  badges.appendChild(prioPill);
-
-  if (goal.target) {
-    const targetBadge = document.createElement("span");
-    targetBadge.className = "target-badge";
-    targetBadge.textContent = goal.target;
-    badges.appendChild(targetBadge);
-  }
-
-  headText.appendChild(tag);
-  headText.appendChild(badges);
-  head.appendChild(icon);
-  head.appendChild(headText);
-
-  const title = document.createElement("h3");
-  title.className = "card-title";
-  title.textContent = goal.title;
-
-  const desc = document.createElement("p");
-  desc.className = "card-desc";
-  desc.textContent = goal.desc || "Added to your personal bucket list.";
-
-  const watermark = document.createElement("span");
-  watermark.className = "card-watermark";
-  watermark.setAttribute("aria-hidden", "true");
-  watermark.textContent = meta.icon;
-
-  const footer = document.createElement("div");
-  footer.className = "card-footer";
-
-  const statusText = document.createElement("span");
-  statusText.className = "status-text";
-
-  const boxVisual = document.createElement("div");
-  boxVisual.className = "checkbox-visual";
-
-  footer.appendChild(statusText);
-  footer.appendChild(boxVisual);
-
-  label.appendChild(head);
-  label.appendChild(title);
-  label.appendChild(desc);
-  label.appendChild(watermark);
-  label.appendChild(footer);
+  const card = document.createElement("article");
+  card.className = "goal-card";
 
   const actions = document.createElement("div");
   actions.className = "card-actions";
 
   const editBtn = document.createElement("button");
   editBtn.type = "button";
-  editBtn.className = "card-action-btn edit-btn";
+  editBtn.className = "icon-btn";
   editBtn.title = "Edit goal";
   editBtn.setAttribute("aria-label", "Edit goal");
   editBtn.textContent = "✎";
@@ -325,7 +457,7 @@ function createGoalCard(goal) {
 
   const deleteBtn = document.createElement("button");
   deleteBtn.type = "button";
-  deleteBtn.className = "card-action-btn delete-btn";
+  deleteBtn.className = "icon-btn del-btn";
   deleteBtn.title = "Delete goal";
   deleteBtn.setAttribute("aria-label", "Delete goal");
   deleteBtn.textContent = "×";
@@ -334,6 +466,7 @@ function createGoalCard(goal) {
     if (idx === -1) return;
     lastDeleted = { goal: goals[idx], index: idx };
     goals.splice(idx, 1);
+    expandedIds.delete(goal.id);
     if (editingId === goal.id) resetComposer();
     saveGoals();
     renderGoals();
@@ -344,10 +477,122 @@ function createGoalCard(goal) {
   actions.appendChild(editBtn);
   actions.appendChild(deleteBtn);
 
-  wrapper.appendChild(checkbox);
-  wrapper.appendChild(label);
-  wrapper.appendChild(actions);
+  function toggleMainComplete() {
+    goal.completed = !goal.completed;
+    if (goal.completed) {
+      goal.steps.forEach((s) => { s.done = true; });
+      expandedIds.add(goal.id);
+      celebratingId = goal.id;
+      showToast("Goal completed! 🏆", false);
+    } else {
+      showToast("Moved back to in progress", false);
+    }
+    saveGoals();
+    renderGoals();
+    updateStats();
+  }
 
+  const mainClick = document.createElement("div");
+  mainClick.className = "card-main-click";
+  mainClick.addEventListener("click", function () {
+    if (expandedIds.has(goal.id)) {
+      expandedIds.delete(goal.id);
+    } else {
+      expandedIds.add(goal.id);
+    }
+    renderGoals();
+  });
+
+  const top = document.createElement("div");
+  top.className = "card-top";
+
+  const icon = document.createElement("span");
+  icon.className = "card-icon";
+  icon.textContent = meta.icon;
+
+  const topMeta = document.createElement("div");
+  topMeta.className = "card-top-meta";
+
+  const tag = document.createElement("span");
+  tag.className = "cat-pill pill-" + goal.category;
+  tag.textContent = meta.label;
+
+  const badgeRow = document.createElement("div");
+  badgeRow.className = "badge-row";
+
+  const prioPill = document.createElement("span");
+  prioPill.className = "prio-pill prio-" + goal.priority;
+  prioPill.textContent = priorityLabels[goal.priority];
+  badgeRow.appendChild(prioPill);
+
+  if (goal.target) {
+    const yearPill = document.createElement("span");
+    yearPill.className = "year-pill";
+    yearPill.textContent = goal.target;
+    badgeRow.appendChild(yearPill);
+  }
+
+  topMeta.appendChild(tag);
+  topMeta.appendChild(badgeRow);
+  top.appendChild(icon);
+  top.appendChild(topMeta);
+
+  const title = document.createElement("h3");
+  title.className = "card-title";
+  title.textContent = goal.title;
+
+  const desc = document.createElement("p");
+  desc.className = "card-desc";
+  desc.textContent = goal.desc || "Added to your bucket list.";
+
+  mainClick.appendChild(top);
+  mainClick.appendChild(title);
+  mainClick.appendChild(desc);
+  mainClick.appendChild(buildMiniTrail(goal.steps));
+
+  const bottom = document.createElement("div");
+  bottom.className = "card-bottom";
+
+  const journeyBtn = document.createElement("button");
+  journeyBtn.type = "button";
+  journeyBtn.className = "journey-toggle-btn";
+  journeyBtn.textContent = isExpanded ? "Hide journey ▴" : "View journey ▾";
+  journeyBtn.addEventListener("click", function () {
+    if (expandedIds.has(goal.id)) {
+      expandedIds.delete(goal.id);
+    } else {
+      expandedIds.add(goal.id);
+    }
+    renderGoals();
+  });
+
+  const completeBtn = document.createElement("button");
+  completeBtn.type = "button";
+  completeBtn.className = "complete-toggle";
+  completeBtn.addEventListener("click", toggleMainComplete);
+
+  const statusLbl = document.createElement("span");
+  statusLbl.className = "card-status-lbl";
+  statusLbl.textContent = goal.completed ? "Completed" : "Mark done";
+
+  const checkBox = document.createElement("span");
+  checkBox.className = "check-box";
+  checkBox.textContent = goal.completed ? "✓" : "";
+
+  completeBtn.appendChild(statusLbl);
+  completeBtn.appendChild(checkBox);
+
+  bottom.appendChild(journeyBtn);
+  bottom.appendChild(completeBtn);
+
+  card.appendChild(actions);
+  card.appendChild(mainClick);
+  if (isExpanded) {
+    card.appendChild(buildJourneyPanel(goal));
+  }
+  card.appendChild(bottom);
+
+  wrapper.appendChild(card);
   return wrapper;
 }
 
@@ -376,10 +621,12 @@ function renderGoals() {
       (activeStatus === "pending" && !goal.completed);
 
     const categoryMatch = activeCategory === "all" || goal.category === activeCategory;
+    const stepMatch = goal.steps.some((s) => s.text.toLowerCase().includes(query));
     const searchMatch =
       !query ||
       goal.title.toLowerCase().includes(query) ||
-      goal.desc.toLowerCase().includes(query);
+      goal.desc.toLowerCase().includes(query) ||
+      stepMatch;
 
     return statusMatch && categoryMatch && searchMatch;
   });
@@ -404,70 +651,178 @@ function renderCategoryBreakdown() {
     const done = items.filter((g) => g.completed).length;
     const pct = items.length === 0 ? 0 : Math.round((done / items.length) * 100);
 
-    const card = document.createElement("button");
-    card.type = "button";
-    card.className = "mini-stat mini-" + key + (activeCategory === key ? " is-active" : "");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cat-stat cat-stat-" + key + (activeCategory === key ? " is-active" : "");
 
     const top = document.createElement("div");
-    top.className = "mini-stat-top";
+    top.className = "cat-stat-top";
 
     const name = document.createElement("span");
     name.textContent = meta.icon + " " + meta.label.split(" ")[0];
 
-    const count = document.createElement("span");
-    count.className = "mini-stat-count";
-    count.textContent = done + "/" + items.length;
+    const num = document.createElement("span");
+    num.className = "cat-stat-num";
+    num.textContent = done + "/" + items.length;
 
     top.appendChild(name);
-    top.appendChild(count);
+    top.appendChild(num);
 
-    const track = document.createElement("div");
-    track.className = "mini-track";
-
+    const bar = document.createElement("div");
+    bar.className = "cat-stat-bar";
     const fill = document.createElement("div");
-    fill.className = "mini-fill";
+    fill.className = "cat-stat-fill";
     fill.style.width = pct + "%";
-    track.appendChild(fill);
+    bar.appendChild(fill);
 
-    card.appendChild(top);
-    card.appendChild(track);
+    btn.appendChild(top);
+    btn.appendChild(bar);
 
-    card.addEventListener("click", function () {
+    btn.addEventListener("click", function () {
       activeCategory = activeCategory === key ? "all" : key;
       categoryFilter.value = activeCategory;
       renderGoals();
       renderCategoryBreakdown();
     });
 
-    breakdownEl.appendChild(card);
+    breakdownEl.appendChild(btn);
   });
 }
 
 function updateStats() {
   const total = goals.length;
   let completed = 0;
-  const usedCategories = new Set();
+  let totalSteps = 0;
+  let doneSteps = 0;
 
   goals.forEach((goal) => {
     if (goal.completed) completed++;
-    usedCategories.add(goal.category);
+    totalSteps += goal.steps.length;
+    doneSteps += goal.steps.filter((s) => s.done).length;
   });
 
   const pending = total - completed;
   const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
 
-  progressBadge.textContent = completed + " of " + total + " achieved (" + percent + "%)";
+  progressBadge.textContent = percent + "% complete";
   progressFill.style.width = percent + "%";
   statTotal.textContent = total;
   statCompleted.textContent = completed;
   statPending.textContent = pending;
-  statCategories.textContent = usedCategories.size;
+  statSteps.textContent = doneSteps + "/" + totalSteps;
 
   renderCategoryBreakdown();
 }
 
+function setCategoryPicker(category) {
+  categoryInput.value = category;
+  catTiles.forEach((tile) => {
+    tile.classList.toggle("active", tile.dataset.category === category);
+  });
+  updatePreview();
+}
+
+function setPriorityPicker(priority) {
+  priorityInput.value = priority;
+  prioButtons.forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.priority === priority);
+  });
+  updatePreview();
+}
+
+function renderDraftSteps() {
+  draftStepsList.innerHTML = "";
+  draftSteps.forEach((step, idx) => {
+    const pill = document.createElement("span");
+    pill.className = "draft-step-pill";
+    const text = document.createElement("span");
+    text.textContent = idx + 1 + ". " + step.text;
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.textContent = "×";
+    removeBtn.addEventListener("click", function () {
+      draftSteps.splice(idx, 1);
+      renderDraftSteps();
+      updatePreview();
+    });
+    pill.appendChild(text);
+    pill.appendChild(removeBtn);
+    draftStepsList.appendChild(pill);
+  });
+}
+
+function addDraftStep() {
+  const text = draftStepInput.value.trim();
+  if (!text) return;
+  draftSteps.push({ id: getNextId(draftSteps), text: text, done: false });
+  draftStepInput.value = "";
+  renderDraftSteps();
+  updatePreview();
+}
+
+function updatePreview() {
+  const category = categoryInput.value || "career";
+  const priority = priorityInput.value || "medium";
+  const meta = categoryMeta[category] || categoryMeta.experiences;
+
+  previewWrap.className = "goal-wrap preview-wrap cat-" + category;
+  previewIcon.textContent = meta.icon;
+  previewTag.className = "cat-pill pill-" + category;
+  previewTag.textContent = meta.label;
+  previewPriority.className = "prio-pill prio-" + priority;
+  previewPriority.textContent = priorityLabels[priority];
+
+  const targetVal = targetInput.value.trim();
+  if (targetVal) {
+    previewTarget.textContent = targetVal;
+    previewTarget.hidden = false;
+  } else {
+    previewTarget.hidden = true;
+  }
+
+  previewTitle.textContent = titleInput.value.trim() || "Your next goal";
+  previewDesc.textContent = descInput.value.trim() || "Add a short note and break it into small steps below.";
+  charCount.textContent = descInput.value.length + " / 160";
+
+  previewTrail.innerHTML = "";
+  const mini = buildMiniTrail(draftSteps);
+  previewTrail.className = mini.className;
+  while (mini.firstChild) {
+    previewTrail.appendChild(mini.firstChild);
+  }
+}
+
+function resetComposer() {
+  editingId = null;
+  draftSteps = [];
+  form.reset();
+  setCategoryPicker("career");
+  setPriorityPicker("medium");
+  renderDraftSteps();
+  composerHeading.textContent = "Add a new goal";
+  submitGoalBtn.textContent = "Add Goal";
+  cancelEditBtn.hidden = true;
+  updatePreview();
+}
+
+function startEditGoal(goal) {
+  editingId = goal.id;
+  draftSteps = goal.steps.map((s) => ({ ...s }));
+  titleInput.value = goal.title;
+  descInput.value = goal.desc;
+  targetInput.value = goal.target;
+  setCategoryPicker(goal.category);
+  setPriorityPicker(goal.priority);
+  renderDraftSteps();
+  composerHeading.textContent = "Edit goal";
+  submitGoalBtn.textContent = "Save Changes";
+  cancelEditBtn.hidden = false;
+  updatePreview();
+  goToAddGoal();
+}
+
 function goToAddGoal() {
-  addSection.scrollIntoView({ behavior: "smooth", block: "center" });
+  addSection.scrollIntoView({ behavior: "smooth", block: "start" });
   setTimeout(() => {
     titleInput.focus();
   }, 300);
@@ -496,42 +851,53 @@ targetChips.forEach((chip) => {
   input.addEventListener("input", updatePreview);
 });
 
+addDraftStepBtn.addEventListener("click", addDraftStep);
+draftStepInput.addEventListener("keydown", function (event) {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    addDraftStep();
+  }
+});
+
 cancelEditBtn.addEventListener("click", resetComposer);
 
 form.addEventListener("submit", function (event) {
   event.preventDefault();
-
   const title = titleInput.value.trim();
-  const desc = descInput.value.trim();
-  const target = targetInput.value.trim();
-  const category = categoryInput.value;
-  const priority = priorityInput.value;
-
   if (!title) {
     titleInput.focus();
     return;
+  }
+
+  const pendingStepText = draftStepInput.value.trim();
+  if (pendingStepText) {
+    draftSteps.push({ id: getNextId(draftSteps), text: pendingStepText, done: false });
   }
 
   if (editingId !== null) {
     const existing = goals.find((item) => item.id === editingId);
     if (existing) {
       existing.title = title;
-      existing.desc = desc;
-      existing.target = target;
-      existing.category = category;
-      existing.priority = priority;
+      existing.desc = descInput.value.trim();
+      existing.target = targetInput.value.trim();
+      existing.category = categoryInput.value;
+      existing.priority = priorityInput.value;
+      existing.steps = draftSteps.map((s) => ({ ...s }));
     }
-    showToast("Milestone updated!", false);
+    showToast("Goal updated", false);
   } else {
-    goals.push({
-      id: getNextId(),
+    const newGoal = {
+      id: getNextId(goals),
       title: title,
-      desc: desc,
-      category: category,
-      priority: priority,
-      target: target,
-      completed: false
-    });
+      desc: descInput.value.trim(),
+      category: categoryInput.value,
+      priority: priorityInput.value,
+      target: targetInput.value.trim(),
+      completed: false,
+      steps: draftSteps.map((s) => ({ ...s }))
+    };
+    goals.push(newGoal);
+    expandedIds.add(newGoal.id);
     activeStatus = "all";
     activeCategory = "all";
     searchQuery = "";
@@ -540,7 +906,7 @@ form.addEventListener("submit", function (event) {
     filterButtons.forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.filter === "all");
     });
-    showToast("New milestone added!", false);
+    showToast("Goal added", false);
   }
 
   saveGoals();
@@ -590,7 +956,8 @@ clearCompletedBtn.addEventListener("click", function () {
 });
 
 resetBtn.addEventListener("click", function () {
-  goals = defaultGoals.map((g) => ({ ...g }));
+  goals = cloneDefaults();
+  expandedIds = new Set([2]);
   activeStatus = "all";
   activeCategory = "all";
   searchQuery = "";
@@ -608,7 +975,7 @@ resetBtn.addEventListener("click", function () {
   showToast("Sample goals restored", false);
 });
 
-["nav-add-btn", "hero-add-btn", "quick-add-btn", "empty-add-btn"].forEach((id) => {
+["nav-add-btn", "empty-add-btn"].forEach((id) => {
   const button = document.getElementById(id);
   if (button) button.addEventListener("click", goToAddGoal);
 });
