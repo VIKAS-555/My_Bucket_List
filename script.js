@@ -1,4 +1,5 @@
 const STORAGE_KEY = "lifeLedgerGoalsV3";
+const THEME_KEY = "lifeLedgerTheme";
 
 const categoryMeta = {
   career: { label: "Learning & Career", icon: "🎓" },
@@ -135,6 +136,25 @@ const resetBtn = document.getElementById("reset-btn");
 const toast = document.getElementById("toast");
 const toastMsg = document.getElementById("toast-msg");
 const toastUndo = document.getElementById("toast-undo");
+const themeToggleBtn = document.getElementById("theme-toggle");
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem(THEME_KEY, theme);
+  if (themeToggleBtn) {
+    themeToggleBtn.textContent = theme === "dark" ? "☀️" : "🌙";
+    themeToggleBtn.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+  }
+}
+
+applyTheme(localStorage.getItem(THEME_KEY) || "light");
+
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener("click", function () {
+    const current = document.documentElement.getAttribute("data-theme") || "light";
+    applyTheme(current === "dark" ? "light" : "dark");
+  });
+}
 
 function cloneDefaults() {
   return defaultGoals.map((g) => ({

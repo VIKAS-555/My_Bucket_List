@@ -39,6 +39,90 @@
   --shadow-md: 0 12px 30px rgba(28, 25, 23, 0.09);
 }
 
+[data-theme="dark"] {
+  --bg: #121110;
+  --surface: #1c1a18;
+  --surface-soft: #24211e;
+  --ink: #f5f2eb;
+  --muted: #a8a298;
+  --line: #332f2a;
+  --line-strong: #47413a;
+  --accent: #22c55e;
+  --accent-hover: #16a34a;
+  --accent-soft: #142c1d;
+  --amber: #f59e0b;
+  --indigo: #818cf8;
+  --danger: #f87171;
+
+  --career: #818cf8;
+  --career-bg: #1b1c2e;
+  --career-border: #31355c;
+  --career-icon-bg: #262947;
+
+  --fitness: #f59e0b;
+  --fitness-bg: #292012;
+  --fitness-border: #523d1c;
+  --fitness-icon-bg: #3b2c14;
+
+  --travel: #38bdf8;
+  --travel-bg: #13222e;
+  --travel-border: #1e4259;
+  --travel-icon-bg: #193142;
+
+  --experiences: #c084fc;
+  --experiences-bg: #24192e;
+  --experiences-border: #482c61;
+  --experiences-icon-bg: #342147;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="dark"] body {
+  background-image: radial-gradient(circle at 50% 0%, #1e1b18 0%, rgba(18, 17, 16, 0) 45%);
+}
+
+[data-theme="dark"] .navbar-wrapper {
+  background-color: rgba(18, 17, 16, 0.9);
+}
+
+[data-theme="dark"] .flow-node,
+[data-theme="dark"] .celebration-banner,
+[data-theme="dark"] .cat-tile:hover,
+[data-theme="dark"] .form-group input:focus,
+[data-theme="dark"] .form-group textarea:focus {
+  background-color: var(--surface);
+}
+
+[data-theme="dark"] .flow-start,
+[data-theme="dark"] .preview-flow-start {
+  background-color: #2c2113;
+  border-color: #6b4c1e;
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .flow-step.is-step-done {
+  background-color: #142c1d;
+  border-color: #22c55e;
+  color: #86efac;
+}
+
+[data-theme="dark"] .step-badge,
+[data-theme="dark"] .priority-picker,
+[data-theme="dark"] .target-chip,
+[data-theme="dark"] .draft-step-pill {
+  background-color: #2b2723;
+}
+
+[data-theme="dark"] .prio-btn.active {
+  background-color: var(--surface);
+  color: var(--ink);
+}
+
+[data-theme="dark"] .prio-btn[data-priority="high"].active { color: #f87171; }
+[data-theme="dark"] .prio-btn[data-priority="medium"].active { color: #fbbf24; }
+[data-theme="dark"] .prio-btn[data-priority="low"].active { color: #cbd5e1; }
+
 * {
   margin: 0;
   padding: 0;
@@ -122,6 +206,32 @@ body {
 
 .nav-links a:hover {
   color: var(--ink);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-toggle-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.theme-toggle-btn:hover {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
 }
 
 .btn-primary,
