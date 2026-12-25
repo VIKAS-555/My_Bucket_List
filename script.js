@@ -89,6 +89,34 @@ const draftStepsList = document.getElementById("draft-steps-list");
 const catTiles = document.querySelectorAll(".cat-tile");
 const prioButtons = document.querySelectorAll(".prio-btn");
 const targetChips = document.querySelectorAll(".target-chip");
+const templateChips = document.querySelectorAll(".template-chip");
+
+const goalTemplates = {
+  trek: {
+    title: "Solo mountain trek",
+    category: "travel",
+    desc: "Plan a scenic Himalayan trail, pack light, and reach the summit.",
+    steps: ["Pick trail & check weather", "Book travel & homestay", "Pack gear & complete trek"]
+  },
+  books: {
+    title: "Read 12 books",
+    category: "experiences",
+    desc: "Finish one thoughtful book every month across fiction and non-fiction.",
+    steps: ["Make a 12-book reading list", "Read 20 minutes daily", "Write short notes after each book"]
+  },
+  guitar: {
+    title: "Learn guitar",
+    category: "experiences",
+    desc: "Master basic open chords and play three favorite songs smoothly.",
+    steps: ["Learn 5 basic open chords", "Practice strumming 15 mins a day", "Play a full song from start to finish"]
+  },
+  savings: {
+    title: "Save an emergency fund",
+    category: "career",
+    desc: "Build a 6-month safety cushion in a separate high-interest account.",
+    steps: ["Calculate monthly essential expenses", "Set up automatic monthly transfer", "Reach 6-month savings target"]
+  }
+};
 
 const previewWrap = document.getElementById("live-preview-wrap");
 const previewIcon = document.getElementById("preview-icon");
@@ -895,6 +923,20 @@ targetChips.forEach((chip) => {
   chip.addEventListener("click", function () {
     targetInput.value = chip.dataset.target;
     updatePreview();
+  });
+});
+
+templateChips.forEach((chip) => {
+  chip.addEventListener("click", function () {
+    const tpl = goalTemplates[chip.dataset.template];
+    if (!tpl) return;
+    titleInput.value = tpl.title;
+    descInput.value = tpl.desc;
+    setCategoryPicker(tpl.category);
+    draftSteps = tpl.steps.map((text, idx) => ({ id: idx + 1, text: text, done: false }));
+    renderDraftSteps();
+    updatePreview();
+    showToast("Template loaded — customize or add it!", false);
   });
 });
 
