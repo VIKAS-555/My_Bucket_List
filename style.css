@@ -90,8 +90,14 @@
 [data-theme="dark"] .celebration-banner,
 [data-theme="dark"] .cat-tile:hover,
 [data-theme="dark"] .form-group input:focus,
-[data-theme="dark"] .form-group textarea:focus {
+[data-theme="dark"] .form-group textarea:focus,
+[data-theme="dark"] .search-input:focus,
+[data-theme="dark"] .filter-btn.active {
   background-color: var(--surface);
+}
+
+[data-theme="dark"] .filter-tabs {
+  background-color: #2b2723;
 }
 
 [data-theme="dark"] .flow-start,
@@ -135,6 +141,14 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 body {
@@ -717,7 +731,7 @@ body {
 }
 
 .card-career .goal-card {
-  background: linear-gradient(160deg, var(--career-bg) 0%, #ffffff 68%);
+  background: linear-gradient(160deg, var(--career-bg) 0%, var(--surface) 68%);
   border-color: var(--career-border);
 }
 .card-career .goal-card::before { background-color: var(--career); }
@@ -725,7 +739,7 @@ body {
 .card-career .goal-card:hover { border-color: #a5b4fc; }
 
 .card-fitness .goal-card {
-  background: linear-gradient(160deg, var(--fitness-bg) 0%, #ffffff 68%);
+  background: linear-gradient(160deg, var(--fitness-bg) 0%, var(--surface) 68%);
   border-color: var(--fitness-border);
 }
 .card-fitness .goal-card::before { background-color: #d97706; }
@@ -733,7 +747,7 @@ body {
 .card-fitness .goal-card:hover { border-color: #fcd34d; }
 
 .card-travel .goal-card {
-  background: linear-gradient(160deg, var(--travel-bg) 0%, #ffffff 68%);
+  background: linear-gradient(160deg, var(--travel-bg) 0%, var(--surface) 68%);
   border-color: var(--travel-border);
 }
 .card-travel .goal-card::before { background-color: #0284c7; }
@@ -741,7 +755,7 @@ body {
 .card-travel .goal-card:hover { border-color: #7dd3fc; }
 
 .card-experiences .goal-card {
-  background: linear-gradient(160deg, var(--experiences-bg) 0%, #ffffff 68%);
+  background: linear-gradient(160deg, var(--experiences-bg) 0%, var(--surface) 68%);
   border-color: var(--experiences-border);
 }
 .card-experiences .goal-card::before { background-color: #9333ea; }
@@ -755,7 +769,7 @@ body {
 
 .card-wrapper.is-done .goal-card {
   border-color: #86efac;
-  background: linear-gradient(160deg, #effbf2 0%, #ffffff 70%);
+  background: linear-gradient(160deg, var(--accent-soft) 0%, var(--surface) 70%);
 }
 
 .card-wrapper.is-done .goal-card::before {

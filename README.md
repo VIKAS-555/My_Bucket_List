@@ -9,13 +9,14 @@ Live site: https://vikas-555.github.io/My_Bucket_List/
 - Add sub-goals (steps) to any goal and view them as a visual journey flowchart inside each card
 - Completing all steps automatically completes the goal and shows a celebration banner with a confetti pop
 - Distinct card colors and icons for each category (Learning & Career, Health & Fitness, Travel & Adventure, Experiences)
-- Goal composer with category picker tiles, priority levels (High / Medium / Low), target year chips, draft steps, and a live card preview
+- Symmetrical goal composer with quick starter templates, category picker tiles, priority levels (High / Medium / Low), target year chips, draft steps, live card preview, and live journey steps preview
 - Progress bar, total steps counter, and clickable category breakdown bars update automatically
-- Search goals or steps, sort (Newest, Oldest, Priority, Target Year), and filter by status or category
-- Edit existing goals, delete with an undo toast, and clear completed goals
-- Everything saves automatically in the browser using `localStorage`
-- Reset option in the footer to bring back the 2 starter goals
-- Responsive layout for desktop and mobile
+- Search goals or steps (with one-click clear), sort (Newest, Oldest, Priority, Target Year), filter by status or category, and reset filters from the empty state
+- Edit existing goals, duplicate goals (`⧉`), delete with an undo toast, and clear completed goals
+- Dark mode toggle in the navbar saved to `localStorage`
+- Export and import your bucket list as a JSON backup from the footer
+- Keyboard shortcuts: `/` to focus search, `n` to add a new goal, `Escape` to cancel editing
+- Print-friendly checklist stylesheet and responsive layout for desktop, tablet, and mobile
 
 ## Files
 
