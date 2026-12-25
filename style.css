@@ -1805,6 +1805,7 @@ body {
   font-size: 0.84rem;
   font-weight: 600;
   text-decoration: underline;
+  text-align: left;
   cursor: pointer;
 }
 

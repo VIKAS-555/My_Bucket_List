@@ -132,6 +132,9 @@ const previewTrail = document.getElementById("preview-trail");
 const previewWatermark = document.getElementById("preview-watermark");
 const previewJourneyFlow = document.getElementById("preview-journey-flow");
 
+const exportBtn = document.getElementById("export-btn");
+const importBtn = document.getElementById("import-btn");
+const importFileInput = document.getElementById("import-file-input");
 const clearCompletedBtn = document.getElementById("clear-completed-btn");
 const resetBtn = document.getElementById("reset-btn");
 
@@ -1112,6 +1115,67 @@ categoryFilter.addEventListener("change", function () {
   renderGoals();
   renderCategoryBreakdown();
 });
+
+if (exportBtn) {
+  exportBtn.addEventListener("click", function () {
+    const blob = new Blob([JSON.stringify(goals, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "life-ledger-backup.json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    showToast("Exported goals backup!", false);
+  });
+}
+
+if (importBtn && importFileInput) {
+  importBtn.addEventListener("click", function () {
+    importFileInput.value = "";
+    importFileInput.click();
+  });
+
+  importFileInput.addEventListener("change", function () {
+    const file = importFileInput.files && importFileInput.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function () {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (!Array.isArray(parsed)) throw new Error("Invalid format");
+
+        goals = parsed.map((g, idx) => ({
+          id: typeof g.id === "number" ? g.id : idx + 1,
+          title: String(g.title || "Untitled goal"),
+          desc: String(g.desc || ""),
+          category: categoryMeta[g.category] ? g.category : "experiences",
+          priority: priorityRank[g.priority] ? g.priority : "medium",
+          target: String(g.target || ""),
+          completed: Boolean(g.completed),
+          steps: Array.isArray(g.steps)
+            ? g.steps.map((s, sIdx) => ({
+                id: typeof s.id === "number" ? s.id : sIdx + 1,
+                text: String(s.text || ""),
+                done: Boolean(s.done)
+              }))
+            : []
+        }));
+
+        expandedIds = new Set();
+        saveGoals();
+        renderGoals();
+        updateStats();
+        showToast("Imported " + goals.length + " goal" + (goals.length === 1 ? "" : "s") + "!", false);
+      } catch (err) {
+        showToast("Invalid JSON backup file", false);
+      }
+    };
+    reader.readAsText(file);
+  });
+}
 
 clearCompletedBtn.addEventListener("click", function () {
   const before = goals.length;
