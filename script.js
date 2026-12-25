@@ -506,6 +506,35 @@ function createGoalCard(goal) {
     startEditGoal(goal);
   });
 
+  const dupBtn = document.createElement("button");
+  dupBtn.type = "button";
+  dupBtn.className = "card-action-btn";
+  dupBtn.title = "Duplicate goal";
+  dupBtn.setAttribute("aria-label", "Duplicate goal");
+  dupBtn.textContent = "⧉";
+  dupBtn.addEventListener("click", function () {
+    const copy = {
+      id: getNextId(goals),
+      title: goal.title + " (Copy)",
+      desc: goal.desc,
+      category: goal.category,
+      priority: goal.priority,
+      target: goal.target,
+      completed: false,
+      steps: goal.steps.map((s, idx) => ({
+        id: idx + 1,
+        text: s.text,
+        done: false
+      }))
+    };
+    goals.push(copy);
+    expandedIds.add(copy.id);
+    saveGoals();
+    renderGoals();
+    updateStats();
+    showToast("Goal duplicated!", false);
+  });
+
   const deleteBtn = document.createElement("button");
   deleteBtn.type = "button";
   deleteBtn.className = "card-action-btn delete-btn";
@@ -526,6 +555,7 @@ function createGoalCard(goal) {
   });
 
   actions.appendChild(editBtn);
+  actions.appendChild(dupBtn);
   actions.appendChild(deleteBtn);
 
   function toggleMainComplete() {
