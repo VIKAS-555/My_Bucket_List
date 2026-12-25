@@ -1546,18 +1546,67 @@ body {
 .footer-inner {
   max-width: 1000px;
   margin: 0 auto;
-  padding: 22px 24px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
+  padding: 34px 24px 22px;
   font-size: 0.85rem;
   color: var(--muted);
 }
 
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 28px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-tagline {
+  line-height: 1.55;
+  max-width: 300px;
+}
+
+.footer-heading {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.footer-nav {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer-nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.footer-nav a:hover {
+  color: var(--ink);
+}
+
 .footer-links {
   display: flex;
-  gap: 18px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.footer-bottom {
+  padding-top: 16px;
+  text-align: center;
+  font-size: 0.8rem;
 }
 
 .footer-btn {
@@ -1704,8 +1753,8 @@ body {
     padding: 0;
   }
 
-  .footer-inner {
-    flex-direction: column;
-    text-align: center;
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
   }
 }
