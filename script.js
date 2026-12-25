@@ -99,6 +99,7 @@ const previewTitle = document.getElementById("preview-title");
 const previewDesc = document.getElementById("preview-desc");
 const previewTrail = document.getElementById("preview-trail");
 const previewWatermark = document.getElementById("preview-watermark");
+const previewJourneyFlow = document.getElementById("preview-journey-flow");
 
 const clearCompletedBtn = document.getElementById("clear-completed-btn");
 const resetBtn = document.getElementById("reset-btn");
@@ -809,6 +810,36 @@ function updatePreview() {
   previewTrail.className = mini.className;
   while (mini.firstChild) {
     previewTrail.appendChild(mini.firstChild);
+  }
+
+  if (previewJourneyFlow) {
+    previewJourneyFlow.innerHTML = "";
+    const startPill = document.createElement("span");
+    startPill.className = "preview-flow-node preview-flow-start";
+    startPill.textContent = "🚩 Start";
+    previewJourneyFlow.appendChild(startPill);
+
+    draftSteps.forEach((step, idx) => {
+      const arrow = document.createElement("span");
+      arrow.className = "preview-flow-arrow";
+      arrow.textContent = "→";
+      previewJourneyFlow.appendChild(arrow);
+
+      const stepPill = document.createElement("span");
+      stepPill.className = "preview-flow-node";
+      stepPill.textContent = (idx + 1) + ". " + step.text;
+      previewJourneyFlow.appendChild(stepPill);
+    });
+
+    const endArrow = document.createElement("span");
+    endArrow.className = "preview-flow-arrow";
+    endArrow.textContent = "→";
+    previewJourneyFlow.appendChild(endArrow);
+
+    const endPill = document.createElement("span");
+    endPill.className = "preview-flow-node preview-flow-finish";
+    endPill.textContent = "🏁 " + (titleInput.value.trim() || "Goal");
+    previewJourneyFlow.appendChild(endPill);
   }
 }
 

@@ -1480,6 +1480,51 @@ body {
   padding-right: 0;
 }
 
+.preview-journey-box {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.preview-journey-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.preview-flow-node {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background-color: var(--surface-soft);
+  color: var(--ink);
+}
+
+.preview-flow-start {
+  background-color: #fef3c7;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.preview-flow-finish {
+  background-color: var(--accent-soft);
+  border-color: #bbf7d0;
+  color: var(--accent);
+}
+
+.preview-flow-arrow {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
 .submit-wide {
   width: 100%;
   padding: 13px 20px;
