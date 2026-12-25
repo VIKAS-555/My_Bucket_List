@@ -1947,3 +1947,37 @@ body {
     gap: 20px;
   }
 }
+
+@media print {
+  body {
+    background: #ffffff;
+    background-image: none;
+    color: #000000;
+  }
+
+  .navbar-wrapper,
+  .hero-actions,
+  .controls-bar,
+  #quick-add-btn,
+  .add-goal-section,
+  .site-footer,
+  .card-actions,
+  .journey-toggle-btn,
+  .add-step-row,
+  .step-del,
+  .toast {
+    display: none !important;
+  }
+
+  .page-shell {
+    padding: 0;
+    max-width: 100%;
+  }
+
+  .goal-card,
+  .progress-card {
+    box-shadow: none;
+    border-color: #d4d4d4;
+    break-inside: avoid;
+  }
+}

@@ -1216,6 +1216,27 @@ resetBtn.addEventListener("click", function () {
   if (button) button.addEventListener("click", goToAddGoal);
 });
 
+document.addEventListener("keydown", function (event) {
+  const tag = document.activeElement ? document.activeElement.tagName : "";
+  const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (document.activeElement && document.activeElement.isContentEditable);
+
+  if (event.key === "Escape" && editingId !== null) {
+    resetComposer();
+    showToast("Edit cancelled", false);
+    return;
+  }
+
+  if (isTyping || event.ctrlKey || event.metaKey || event.altKey) return;
+
+  if (event.key === "/") {
+    event.preventDefault();
+    searchInput.focus();
+  } else if (event.key === "n" || event.key === "N") {
+    event.preventDefault();
+    goToAddGoal();
+  }
+});
+
 updatePreview();
 renderGoals();
 updateStats();
