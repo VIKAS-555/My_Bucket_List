@@ -100,6 +100,7 @@
         <div class="search-wrap">
           <span class="search-icon" aria-hidden="true">⌕</span>
           <input type="search" id="search-input" class="search-input" placeholder="Search goals or steps...">
+          <button type="button" id="search-clear-btn" class="search-clear-btn" aria-label="Clear search" hidden>×</button>
         </div>
 
         <div class="controls-selects">
@@ -125,7 +126,10 @@
         <div class="empty-icon">✦</div>
         <h3>No goals match right now</h3>
         <p>Try clearing your search or filter, or log a fresh goal below.</p>
-        <button type="button" id="empty-add-btn" class="btn-primary btn-sm">+ Add a Goal</button>
+        <div class="empty-actions">
+          <button type="button" id="reset-filters-btn" class="btn-outline btn-sm">Reset filters</button>
+          <button type="button" id="empty-add-btn" class="btn-primary btn-sm">+ Add a Goal</button>
+        </div>
       </div>
     </section>
 

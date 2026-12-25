@@ -67,6 +67,8 @@ const statSteps = document.getElementById("stat-steps");
 const breakdownEl = document.getElementById("category-breakdown");
 
 const searchInput = document.getElementById("search-input");
+const searchClearBtn = document.getElementById("search-clear-btn");
+const resetFiltersBtn = document.getElementById("reset-filters-btn");
 const sortSelect = document.getElementById("sort-select");
 const filterButtons = document.querySelectorAll(".filter-btn");
 const categoryFilter = document.getElementById("category-filter");
@@ -1061,8 +1063,35 @@ form.addEventListener("submit", function (event) {
 
 searchInput.addEventListener("input", function () {
   searchQuery = searchInput.value;
+  if (searchClearBtn) searchClearBtn.hidden = searchQuery.length === 0;
   renderGoals();
 });
+
+if (searchClearBtn) {
+  searchClearBtn.addEventListener("click", function () {
+    searchQuery = "";
+    searchInput.value = "";
+    searchClearBtn.hidden = true;
+    searchInput.focus();
+    renderGoals();
+  });
+}
+
+if (resetFiltersBtn) {
+  resetFiltersBtn.addEventListener("click", function () {
+    activeStatus = "all";
+    activeCategory = "all";
+    searchQuery = "";
+    searchInput.value = "";
+    if (searchClearBtn) searchClearBtn.hidden = true;
+    categoryFilter.value = "all";
+    filterButtons.forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.filter === "all");
+    });
+    renderGoals();
+    renderCategoryBreakdown();
+  });
+}
 
 sortSelect.addEventListener("change", function () {
   activeSort = sortSelect.value;
