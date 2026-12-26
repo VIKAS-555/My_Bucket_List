@@ -192,9 +192,9 @@ body {
 }
 
 .navbar {
-  max-width: 1060px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 14px 24px;
+  padding: 14px clamp(20px, 4vw, 56px);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -329,9 +329,9 @@ body {
 }
 
 .page-shell {
-  max-width: 1000px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 0 24px 80px;
+  padding: 0 clamp(20px, 4vw, 56px) 80px;
 }
 
 .hero-section {
@@ -353,8 +353,8 @@ body {
 }
 
 .hero-subtitle {
-  max-width: 520px;
-  font-size: 1.02rem;
+  max-width: 620px;
+  font-size: 1.04rem;
   color: var(--muted);
   line-height: 1.6;
 }
@@ -1767,10 +1767,10 @@ body {
   background-color: var(--surface-soft);
 }
 
-.footer-inner {
-  max-width: 1000px;
+.site-footer .footer-inner {
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 34px 24px 22px;
+  padding: 36px clamp(20px, 4vw, 56px) 24px;
   font-size: 0.85rem;
   color: var(--muted);
 }
@@ -1885,6 +1885,17 @@ body {
 
 .toast-undo:hover {
   background-color: rgba(255, 255, 255, 0.26);
+}
+
+@media (min-width: 1180px) {
+  .milestones-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+
+  .card-wrapper.is-expanded {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 820px) {
