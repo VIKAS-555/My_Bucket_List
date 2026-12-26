@@ -272,7 +272,7 @@ function buildMiniTrail(steps) {
 function addConfetti(panel) {
   const layer = document.createElement("div");
   layer.className = "confetti-layer";
-  const colors = ["#166534", "#f59e0b", "#0284c7", "#9333ea", "#ec4899", "#22c55e"];
+  const colors = ["#0f766e", "#2dd4bf", "#4f46e5", "#ea580c", "#0284c7", "#7c3aed"];
 
   for (let i = 0; i < 18; i++) {
     const dot = document.createElement("span");

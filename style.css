@@ -141,6 +141,99 @@
   color: #99f6e4;
 }
 
+[data-theme="dark"] .flow-step.is-step-done .step-badge {
+  color: #042f2e;
+}
+
+[data-theme="dark"] .flow-step.is-step-done .step-label {
+  text-decoration-color: rgba(153, 246, 228, 0.5);
+}
+
+[data-theme="dark"] .flow-arrow {
+  color: #475569;
+}
+
+[data-theme="dark"] .flow-finish {
+  background-color: #1b293d;
+  border-color: #334661;
+}
+
+[data-theme="dark"] .flow-finish.is-finished {
+  background: linear-gradient(135deg, #0f2f33, #102a43);
+  border-color: #2dd4bf;
+  color: #99f6e4;
+  box-shadow: 0 4px 14px rgba(45, 212, 191, 0.22);
+}
+
+[data-theme="dark"] .journey-panel {
+  background-color: #0f1929;
+  border-color: #334661;
+}
+
+[data-theme="dark"] .card-wrapper.is-done .journey-panel {
+  background: linear-gradient(135deg, #0f2830 0%, #102436 100%);
+  border-color: #14b8a6;
+}
+
+[data-theme="dark"] .celebration-banner {
+  border-color: #14b8a6;
+  box-shadow: 0 4px 16px rgba(20, 184, 166, 0.16);
+}
+
+[data-theme="dark"] .mini-trail {
+  background-color: rgba(15, 25, 41, 0.72);
+  border-color: #334661;
+}
+
+[data-theme="dark"] .trail-dot,
+[data-theme="dark"] .trail-line {
+  background-color: #26364d;
+  border-color: #3b4f6b;
+}
+
+[data-theme="dark"] .journey-toggle-btn {
+  background-color: rgba(17, 28, 45, 0.9);
+  border-color: #334661;
+  color: var(--ink);
+}
+
+[data-theme="dark"] .add-step-input,
+[data-theme="dark"] .toolbar-select:hover,
+[data-theme="dark"] .toolbar-select:focus {
+  background-color: var(--surface);
+}
+
+[data-theme="dark"] .card-watermark {
+  opacity: 0.09;
+}
+
+[data-theme="dark"] .prio-high {
+  background-color: rgba(248, 113, 113, 0.18);
+  color: #fca5a5;
+}
+
+[data-theme="dark"] .prio-medium {
+  background-color: rgba(251, 191, 36, 0.18);
+  color: #fcd34d;
+}
+
+[data-theme="dark"] .prio-low {
+  background-color: rgba(148, 163, 184, 0.18);
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .card-wrapper.is-done .card-title {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .card-wrapper.is-done .card-desc {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .step-del:hover {
+  background-color: rgba(248, 113, 113, 0.16);
+}
+
 [data-theme="dark"] .step-badge,
 [data-theme="dark"] .priority-picker,
 [data-theme="dark"] .target-chip,
@@ -600,9 +693,9 @@ body {
   background-color: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
-  padding: 10px 12px;
+  padding: 10px 14px;
   margin-bottom: 24px;
-  box-shadow: 0 2px 10px rgba(28, 25, 23, 0.03);
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
 }
 
 .controls-divider {
@@ -675,7 +768,7 @@ body {
 .search-input:focus {
   border-color: var(--accent);
   background-color: #ffffff;
-  box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.09);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
 }
 
 .filter-tabs {
@@ -708,7 +801,7 @@ body {
 .filter-btn.active {
   background-color: var(--surface);
   color: var(--ink);
-  box-shadow: 0 1px 4px rgba(28, 25, 23, 0.09);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
 }
 
 .toolbar-select {
@@ -722,7 +815,7 @@ body {
   padding: 8px 12px;
   cursor: pointer;
   outline: none;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .toolbar-select:hover {
@@ -733,6 +826,7 @@ body {
 .toolbar-select:focus {
   border-color: var(--accent);
   background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
 }
 
 .milestones-grid {
@@ -895,8 +989,8 @@ body {
   font-size: 0.72rem;
   font-weight: 600;
   color: var(--muted);
-  background-color: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(28, 25, 23, 0.09);
+  background-color: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(15, 23, 42, 0.09);
   padding: 2px 8px;
   border-radius: 999px;
 }
@@ -916,7 +1010,7 @@ body {
   border-radius: 50%;
   border: 1px solid transparent;
   background-color: rgba(255, 255, 255, 0.88);
-  color: #78716c;
+  color: #64748b;
   font-size: 0.95rem;
   line-height: 1;
   cursor: pointer;
@@ -962,7 +1056,7 @@ body {
 
 .card-wrapper.is-done .card-title {
   text-decoration: line-through;
-  color: #78716c;
+  color: #64748b;
 }
 
 .card-desc {
@@ -972,7 +1066,7 @@ body {
 }
 
 .card-wrapper.is-done .card-desc {
-  color: #a8a29e;
+  color: #94a3b8;
 }
 
 .card-watermark {
@@ -980,7 +1074,7 @@ body {
   right: 18px;
   bottom: 54px;
   font-size: 4.2rem;
-  opacity: 0.08;
+  opacity: 0.06;
   pointer-events: none;
   transform: rotate(-10deg);
   line-height: 1;
@@ -992,7 +1086,7 @@ body {
   gap: 6px;
   padding: 9px 12px;
   border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.78);
+  background-color: rgba(255, 255, 255, 0.8);
   border: 1px dashed var(--line-strong);
   min-height: 36px;
 }
@@ -1008,9 +1102,10 @@ body {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background-color: #e7e2d9;
-  border: 1.5px solid #cfc6b9;
+  background-color: #e2e8f0;
+  border: 1.5px solid #cbd5e1;
   flex-shrink: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .trail-dot.done {
@@ -1022,7 +1117,8 @@ body {
   height: 2px;
   flex: 1;
   max-width: 28px;
-  background-color: #e7e2d9;
+  background-color: #e2e8f0;
+  transition: background-color 0.2s ease;
 }
 
 .trail-line.done {
@@ -1041,7 +1137,7 @@ body {
   margin-top: 2px;
   padding: 20px;
   border-radius: 16px;
-  background-color: #fbfaf6;
+  background-color: var(--surface-soft);
   border: 1.5px dashed var(--line-strong);
   position: relative;
   overflow: hidden;
@@ -1050,8 +1146,8 @@ body {
 }
 
 .card-wrapper.is-done .journey-panel {
-  background: linear-gradient(135deg, #f0fdf4 0%, #fef9e7 100%);
-  border: 1.5px solid #86efac;
+  background: linear-gradient(135deg, #ecfdfb 0%, #f0f9ff 100%);
+  border: 1.5px solid #5eead4;
 }
 
 @keyframes fadeSlide {
@@ -1086,11 +1182,11 @@ body {
   align-items: center;
   gap: 12px;
   background-color: #ffffff;
-  border: 1.5px solid #86efac;
+  border: 1.5px solid #5eead4;
   border-radius: 14px;
   padding: 12px 16px;
   margin-bottom: 16px;
-  box-shadow: 0 4px 14px rgba(22, 101, 52, 0.12);
+  box-shadow: 0 4px 14px rgba(15, 118, 110, 0.12);
 }
 
 .celebration-emoji {
@@ -1141,7 +1237,7 @@ body {
 }
 
 .flow-start {
-  background-color: #fff7ed;
+  background-color: #fff5f0;
   border-color: #fdba74;
   color: #9a3412;
 }
@@ -1149,24 +1245,25 @@ body {
 .flow-step {
   cursor: pointer;
   padding-right: 8px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .flow-step:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(28, 25, 23, 0.08);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
 }
 
 .flow-step.is-step-done {
-  background-color: #dcfce7;
-  border-color: #4ade80;
-  color: #14532d;
+  background-color: #ccfbf1;
+  border-color: #2dd4bf;
+  color: #115e59;
 }
 
 .step-badge {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background-color: #f3efe8;
+  background-color: #eef2f6;
   color: var(--muted);
   font-size: 0.72rem;
   font-weight: 700;
@@ -1174,6 +1271,7 @@ body {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .flow-step.is-step-done .step-badge {
@@ -1187,13 +1285,13 @@ body {
 
 .flow-step.is-step-done .step-label {
   text-decoration: line-through;
-  text-decoration-color: rgba(20, 83, 45, 0.45);
+  text-decoration-color: rgba(17, 94, 89, 0.45);
 }
 
 .step-del {
   border: none;
   background: transparent;
-  color: #a8a29e;
+  color: #94a3b8;
   font-size: 0.98rem;
   width: 20px;
   height: 20px;
@@ -1202,6 +1300,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .step-del:hover {
@@ -1213,10 +1312,11 @@ body {
   display: inline-flex;
   align-items: center;
   padding: 0 7px;
-  color: #cfc6b9;
+  color: #cbd5e1;
   font-weight: 700;
   font-size: 0.95rem;
   user-select: none;
+  transition: color 0.2s ease;
 }
 
 .flow-arrow.is-lit {
@@ -1224,18 +1324,19 @@ body {
 }
 
 .flow-finish {
-  background-color: #f3efe8;
+  background-color: #eef2f6;
   border-style: dashed;
   color: var(--muted);
+  transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .flow-finish.is-finished {
-  background: linear-gradient(135deg, #fef08a, #bbf7d0);
+  background: linear-gradient(135deg, #ccfbf1, #bae6fd);
   border-style: solid;
-  border-color: #22c55e;
-  color: #14532d;
+  border-color: #14b8a6;
+  color: #0f766e;
   font-weight: 700;
-  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.2);
 }
 
 .flow-empty {
@@ -1251,6 +1352,7 @@ body {
 
 .add-step-input {
   flex: 1;
+  min-width: 0;
   font-family: inherit;
   font-size: 0.88rem;
   padding: 9px 13px;
@@ -1348,7 +1450,7 @@ body {
 .preview-status {
   font-size: 0.82rem;
   font-weight: 700;
-  color: #78716c;
+  color: #64748b;
 }
 
 .card-wrapper.is-done .card-status-lbl {
@@ -1481,6 +1583,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  min-width: 0;
 }
 
 .form-row {
@@ -1655,6 +1758,7 @@ body {
 
 .step-input-row input {
   flex: 1;
+  min-width: 0;
 }
 
 .draft-steps-list {
@@ -1694,6 +1798,7 @@ body {
   flex-direction: column;
   justify-content: space-between;
   gap: 18px;
+  min-width: 0;
 }
 
 .composer-preview-top {
